@@ -1,0 +1,10 @@
+PySide6>=6.9.3,<7
+cryptography>=46.0.5,<51
+PyInstaller>=6.16,<7
+pyobjc-framework-Cocoa>=11,<14; sys_platform == 'darwin'
+pyobjc-framework-Quartz>=11,<14; sys_platform == 'darwin'
+winrt-Windows.Storage>=3.2,<4; sys_platform == 'win32'
+winrt-Windows.Foundation>=3.2,<4; sys_platform == 'win32'
+winrt-Windows.Foundation.Collections>=3.2,<4; sys_platform == 'win32'
+pyobjc-framework-ServiceManagement>=11,<14; sys_platform == 'darwin'
+pyobjc-framework-AVFoundation>=11,<14; sys_platform == 'darwin'

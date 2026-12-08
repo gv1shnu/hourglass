@@ -1,0 +1,11 @@
+name: HourglassiPhone
+include: [base.yml]
+settings:
+  base:
+    HG_DEVICE_FAMILY: "1"
+    HG_BASE_ID: "local.hourglass.mobile"
+schemes:
+  HourglassiPhone:
+    build:
+      targets:
+        Hourglass: all

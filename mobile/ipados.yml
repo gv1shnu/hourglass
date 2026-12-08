@@ -1,0 +1,11 @@
+name: HourglassiPad
+include: [base.yml]
+settings:
+  base:
+    HG_DEVICE_FAMILY: "2"
+    HG_BASE_ID: "local.hourglass.ipad"
+schemes:
+  HourglassiPad:
+    build:
+      targets:
+        Hourglass: all

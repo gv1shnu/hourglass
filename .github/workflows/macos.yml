@@ -1,0 +1,48 @@
+name: Build macOS
+'on':
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '*.py'
+      - 'requirements.txt'
+      - 'tests/**'
+      - 'Build-Mac.command'
+      - 'packaging/Hourglass.entitlements'
+      - '.github/workflows/macos.yml'
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download build dependencies
+        run: |
+          python -m pip download --dest wheels --only-binary=:all: -r requirements.txt
+      - name: Build and verify bundle
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          test "$(uname -m)" = "$ARCH"
+          sh Build-Mac.command
+          ditto -c -k --keepParent --sequesterRsrc "dist/macos-$ARCH/Hourglass.app" "dist/Hourglass-macOS-$ARCH.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Hourglass-macOS-${{ matrix.arch }}
+          path: dist/Hourglass-macOS-${{ matrix.arch }}.zip
+          if-no-files-found: error
+          retention-days: 7
