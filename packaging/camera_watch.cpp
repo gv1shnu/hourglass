@@ -13,7 +13,7 @@ using Microsoft::WRL::RuntimeClass;
 using Microsoft::WRL::RuntimeClassFlags;
 using Microsoft::WRL::ClassicCom;
 
-enum State { Waiting, Free, InUse, Unknown };
+enum State { Waiting, Free, InUse, UnknownState };
 
 class Reports final : public RuntimeClass<RuntimeClassFlags<ClassicCom>, IMFSensorActivitiesReportCallback, Microsoft::WRL::FtmBase> {
 public:
@@ -24,7 +24,7 @@ public:
     HRESULT STDMETHODCALLTYPE OnActivitiesReport(IMFSensorActivitiesReport* reports) override {
         ComPtr<IMFSensorActivityReport> report;
         ULONG count = 0;
-        int next = Unknown;
+        int next = UnknownState;
         if (reports && SUCCEEDED(reports->GetActivityReportByDeviceName(device.c_str(), &report))
                 && report && SUCCEEDED(report->GetProcessCount(&count))) {
             next = Free;
@@ -35,7 +35,7 @@ public:
                 if (FAILED(report->GetProcessActivity(i, &activity)) || !activity
                         || FAILED(activity->GetProcessId(&pid))
                         || FAILED(activity->GetStreamingState(&streaming))) {
-                    next = Unknown;
+                    next = UnknownState;
                     break;
                 }
                 if (streaming && pid != GetCurrentProcessId()) {
@@ -83,7 +83,7 @@ extern "C" __declspec(dllexport) Watch* watch_start(const wchar_t* device) noexc
 }
 
 extern "C" __declspec(dllexport) int watch_state(Watch* watch) noexcept {
-    if (!watch) return Unknown;
+    if (!watch) return UnknownState;
     return watch->callback->contention.load() ? InUse : watch->callback->state.load();
 }
 

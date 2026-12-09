@@ -147,7 +147,7 @@ struct Evidence: View {
                 let event = try Journal.read(entry.id,key: key)
                 guard let image = UIImage(data: event.png) else { throw JournalError.invalid }
                 photo = image; time = event.time; source = event.source ?? "Screen"
-            } catch { error = true }
+            } catch { self.error = true }
         }
     }
 }
