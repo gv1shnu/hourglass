@@ -1,0 +1,52 @@
+name: Release
+'on':
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+  macos:
+    needs: tests
+    uses: ./.github/workflows/macos.yml
+  windows:
+    needs: tests
+    uses: ./.github/workflows/windows.yml
+  ios:
+    needs: tests
+    uses: ./.github/workflows/ios.yml
+  ipados:
+    needs: tests
+    uses: ./.github/workflows/ipados.yml
+  publish:
+    needs: [macos, windows, ios, ipados]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -la assets
+          cat > notes.md <<'NOTES'
+          ## Downloads
+
+          | Platform | File | Notes |
+          |---|---|---|
+          | macOS (Apple silicon) | `Hourglass-macOS-arm64.zip` | Ad-hoc signed. Right-click → Open on first launch. |
+          | macOS (Intel) | `Hourglass-macOS-x86_64.zip` | Ad-hoc signed. Right-click → Open on first launch. |
+          | Windows 11 x64 | `Hourglass-Windows-x64.zip` | Enable Developer Mode, then run `Install-Windows.ps1`. |
+          | iPhone (iOS 17+) | `HourglassiPhone-Simulator.zip` | Simulator build. Device builds need your own Apple signing (see `mobile/README.md`). |
+          | iPad (iPadOS 17+) | `HourglassiPad-Simulator.zip` | Simulator build. Device builds need your own Apple signing (see `mobile/README.md`). |
+
+          Hourglass is a source prototype. See the README for project status.
+          NOTES
+          sed -i 's/^          //' notes.md
+          gh release create "$TAG" assets/*.zip --repo "$GITHUB_REPOSITORY" --title "Hourglass $TAG" --notes-file notes.md

@@ -1,6 +1,36 @@
 # Hourglass
 
+[![Tests](https://github.com/gv1shnu/hourglass/actions/workflows/tests.yml/badge.svg)](https://github.com/gv1shnu/hourglass/actions/workflows/tests.yml)
+[![Release](https://img.shields.io/github/v/release/gv1shnu/hourglass)](https://github.com/gv1shnu/hourglass/releases/latest)
+![Platforms](https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20iOS%20%7C%20iPadOS-blue)
+![Python](https://img.shields.io/badge/python-3.12-blue)
+![Swift](https://img.shields.io/badge/swift-SwiftUI%20%2B%20ReplayKit-orange)
+
 An offline activity journal for macOS, Windows, iPhone and iPad. Pick an hour, choose an observation, and inspect the screen evidence at full resolution. A local passphrase unlocks the journal.
+
+**[Download the latest release](https://github.com/gv1shnu/hourglass/releases/latest)** · [Desktop guide](docs/Desktop.md) · [Mobile guide](mobile/README.md)
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph Recorder["Recorder (no passphrase needed)"]
+        A[Foreground app sample] --> C[Observation]
+        B[Screen / camera still] --> C
+        C --> D["Seal with journal public key<br/>(X25519 + HKDF + AES-GCM)"]
+    end
+    D --> V[(Local encrypted vault)]
+    subgraph Reviewer["Review (passphrase required)"]
+        P[Passphrase] --> K["Unlock private key<br/>(scrypt)"]
+        K --> U[Decrypt observations]
+        V --> U
+        U --> R[Hourly timeline + full-resolution evidence]
+    end
+```
+
+Recording never needs the passphrase, so a background recorder can't read past entries. Nothing leaves the device: no account, no backend, no analytics.
+
+**Tech stack:** Python 3.12, PySide6 (Qt), `cryptography`, PyInstaller, PyObjC (macOS), WinRT and a small C++ camera watcher (Windows), SwiftUI, ReplayKit and CryptoKit (iOS/iPadOS), XcodeGen, GitHub Actions.
 
 | Platform | What the project implements | How capture starts |
 |---|---|---|
