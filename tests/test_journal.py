@@ -251,7 +251,7 @@ class TimeTests(unittest.TestCase):
 
 class MonitorTests(unittest.TestCase):
     def setUp(self):
-        self.host, self.clock, self.wall = Mock(), Mock(return_value=10), Mock(return_value=1000)
+        self.host, self.clock, self.wall = Mock(), Mock(return_value=10), Mock(return_value=1_765_000_000)  # realistic epoch; Windows astimezone() rejects near-1970 times
         self.host.ac.return_value = self.host.interactive.return_value = True
         self.m = Monitor(self.host, self.clock, self.wall)
         self.m.start()
