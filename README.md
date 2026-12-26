@@ -79,4 +79,4 @@ The Python desktop suite runs with `python -m unittest discover -s tests` after 
 
 ## Licence
 
-A project licence remains undecided. Desktop distributions bundle Qt/PySide6, which has LGPL/GPL or commercial licensing terms. PyInstaller has its own GPL licensing exception. Other dependencies retain their respective licences. Review the platform distribution obligations before selecting a project licence.
+Project code is [MIT](LICENSE). The desktop builds bundle Qt through PySide6, which is used under the LGPL. Other dependencies keep their own licences.
